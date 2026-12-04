@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZEBS Expenses</title>
+<meta name="color-scheme" content="light dark">
+<style>
+/* "Cool slate" palette, same variable names as the ZEBS Ops tracker */
+:root{
+  color-scheme: light dark;
+  --bg:    light-dark(#f2f4f7, #12161c);
+  --card:  light-dark(#ffffff, #1b2129);
+  --ink:   light-dark(#1d2733, #e4e9ef);
+  --muted: light-dark(#5e6b7a, #97a3b2);
+  --line:  light-dark(#dce2e9, #2c3540);
+  --accent:light-dark(#3a5a7c, #8db0d6);
+  --claret:light-dark(#9a2f45, #e58b9e);
+  --amber: light-dark(#9a6200, #e2b356);
+  --soft:  light-dark(#e8edf3, #232b36);
+  --ok:    light-dark(#2f6b4a, #7fcaa0);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+button,input,select,textarea{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:16px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+header .brand{font-weight:700;font-size:16px;text-decoration:none;color:var(--ink)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{padding:6px 12px;border-radius:6px;text-decoration:none;color:var(--muted)}
+nav a.on{background:var(--soft);color:var(--ink);font-weight:600}
+header .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+main{max-width:1180px;margin:0 auto;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+h2 .num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--card);font-size:12px}
+.muted{color:var(--muted)} .small{font-size:12px}
+.btn{border:1px solid var(--line);background:var(--card);padding:7px 14px;border-radius:7px;cursor:pointer}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--claret)}
+.btn.sm{padding:3px 9px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:default}
+.iconbtn{border:1px solid var(--line);background:var(--card);border-radius:50%;width:30px;height:30px;cursor:pointer;font-weight:700}
+input[type=text],input[type=email],input[type=number],input[type=date],select,textarea{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:6px 8px;width:100%}
+textarea{resize:vertical;min-height:80px}
+label.f{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tpls{display:flex;gap:10px;flex-wrap:wrap}
+.tpl{border:1px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer;background:var(--card);text-align:left;min-width:220px}
+.tpl.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.tpl b{display:block}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:26px;text-align:center;cursor:pointer;background:var(--soft)}
+.drop.over{border-color:var(--accent)}
+.line{display:grid;grid-template-columns:110px 1fr;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.line:first-child{border-top:0}
+.thumb{width:110px;height:140px;border:1px solid var(--line);border-radius:6px;background:var(--soft) center/cover no-repeat;cursor:zoom-in;padding:0;display:grid;place-items:center;font-size:12px;color:var(--muted)}
+.lhead{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.lhead .fn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:360px}
+.lhead .sp{margin-left:auto;display:flex;gap:6px}
+.badge{font-size:11px;padding:2px 8px;border-radius:10px;background:var(--soft);color:var(--muted)}
+.badge.ok{color:var(--ok)} .badge.warn{color:var(--amber)} .badge.err{color:var(--claret)}
+.lfields{display:grid;grid-template-columns:140px 1.2fr 110px 150px 2fr;gap:8px}
+.lfields.appr{grid-template-columns:140px 1.2fr 110px 150px 2fr 90px}
+.chips{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:1px 9px;cursor:pointer;font-size:12px}
+.chip:hover{border-color:var(--accent)}
+.guess{background:light-dark(#fff8e6,#2e2717)}
+.sum{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-end}
+.sum .big{font-size:22px;font-weight:700}
+.preview{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:10px}
+.preview .hdr{background:var(--soft);padding:8px 12px;font-size:13px}
+.preview .hdr div{margin:2px 0}
+.preview .body{padding:12px;background:#fff;color:#000;overflow:auto;max-height:420px}
+.atts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.att{font-size:12px;border:1px solid var(--line);border-radius:5px;padding:1px 7px;background:var(--card)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.banner{padding:10px 14px;border-radius:8px;margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);background:var(--card)}
+.banner.warn{border-color:var(--amber)}
+.banner.ok{border-color:var(--ok)}
+table.t{width:100%;border-collapse:collapse}
+table.t th,table.t td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t th{font-size:12px;color:var(--muted);font-weight:600}
+.split{display:grid;grid-template-columns:240px 1fr;gap:16px}
+.tlist a{display:block;padding:8px 10px;border-radius:6px;text-decoration:none;color:var(--ink)}
+.tlist a.on{background:var(--soft);font-weight:600}
+.ph{display:flex;flex-wrap:wrap;gap:6px}
+.ph code{background:var(--soft);padding:1px 6px;border-radius:4px;cursor:pointer;font-size:12px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:20;padding:20px}
+.modal .box{background:var(--card);border-radius:10px;max-width:min(900px,96vw);max-height:92vh;overflow:auto;padding:18px;position:relative}
+.modal img{max-width:100%;max-height:80vh;display:block}
+.modal .x{position:absolute;top:8px;right:8px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:9px 16px;border-radius:8px;z-index:30;max-width:90vw}
+.steps{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 16px}
+.steps span{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px}
+.steps i{color:var(--muted);font-style:normal}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hfilters{display:grid;grid-template-columns:2fr 1fr 1fr 110px 110px auto;gap:10px;margin-bottom:14px}
+.hsum{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.hsum .sp{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+table.hist tr.open td{border-bottom:0}
+tr.hfiles td{background:var(--soft)}
+table.mini{margin-bottom:8px;font-size:12px}table.mini th,table.mini td{padding:3px 6px}
+.flist{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+@media (max-width:820px){
+  .lfields,.lfields.appr{grid-template-columns:1fr 1fr}
+  .line{grid-template-columns:80px 1fr}.thumb{width:80px;height:100px}
+  .split,.grid2,.hfilters{grid-template-columns:1fr}
+  main{padding:12px}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="#new" id="appName">ZEBS Expenses</a>
+  <nav id="nav">
+    <a href="#new" data-r="new">New submission</a>
+    <a href="#history" data-r="history">History</a>
+    <a href="#templates" data-r="templates">Email templates</a>
+    <a href="#settings" data-r="settings">Settings</a>
+  </nav>
+  <div class="right">
+    <span id="folderState" class="small muted"></span>
+    <button class="iconbtn" data-act="help" title="Quick intro">?</button>
+  </div>
+</header>
+<main id="app"></main>
+<input type="file" id="filePick" accept="image/*,application/pdf,.pdf,.heic" multiple hidden>
+<input type="file" id="settingsPick" accept=".json,application/json" hidden>
+
+<script>
+'use strict';
+/* =====================================================================
+   ZEBS Expenses – receipts in, Excel + Outlook email draft out.
+   Everything runs in your browser. Receipts are never uploaded anywhere.
+   Sections:
+    1  Settings            9  Reading receipts (OCR)
+    2  State              10  Building the email (.eml)
+    3  Helpers            11  Building the Excel
+    4  Saving on device   12  Creating a submission
+    5  Start-up           13  Help text
+    6  Router             14  OneDrive folder
+    7a-7d Views           15  Backup (settings file)
+    8  Button clicks      16  History: folder scan + zip
+   ===================================================================== */
+
+/* ---------- 1. Settings ---------- */
+const DEFAULT_APP_NAME = 'ZEBS Expenses';
+const STORE_KEY = 'zebs-expenses-settings';      // localStorage
+const IDB_NAME = 'zebs-expenses';                 // IndexedDB (folder handle)
+const SETTINGS_FILE = 'expense-settings.json';   // kept in your OneDrive folder
+const EXCEL_MAX_LINES = 30;                       // rows 10–39 on the expense sheet
+const PHOTO_MAX_PX = 2000;                        // photos are shrunk to this (long side) when "shrink" is on
+const CDN = 'https://cdn.jsdelivr.net/npm/';
+const LIBS = {
+  excel: { src: CDN + 'exceljs@4.4.0/dist/exceljs.min.js', sri: 'sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz' },
+  ocr:   { src: CDN + 'tesseract.js@5.1.1/dist/tesseract.min.js', sri: 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F' },
+  pdf:   { src: CDN + 'pdfjs-dist@3.11.174/build/pdf.min.js', sri: 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e' },
+};
+const OCR_PATHS = {
+  workerPath: CDN + 'tesseract.js@5.1.1/dist/worker.min.js',
+  corePath:   CDN + 'tesseract.js-core@5.1.1',
+  langPath:   CDN + '@tesseract.js-data/eng@1.0.0/4.0.0_best_int',
+};
+const PDF_WORKER = CDN + 'pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+
+// Categories = the columns on the "EXPENSE REPORT" sheet.
+const CATEGORIES = [
+  { id: 'Parking',     col: 'B', group: 'Auto' },
+  { id: 'Gas',         col: 'C', group: 'Auto' },
+  { id: 'Mileage',     col: 'D', group: 'Auto' },
+  { id: 'Hotel',       col: 'E', group: 'Travel' },
+  { id: 'Airfare',     col: 'F', group: 'Travel' },
+  { id: 'Meals',       col: 'G', group: 'Client entertainment' },
+  { id: 'Misc.',       col: 'H', group: 'Client entertainment' },
+  { id: 'Advertising', col: 'I', group: '' },
+  { id: 'Seminars',    col: 'J', group: '' },
+  { id: 'Others',      col: 'L', group: '' },   // vendor name goes in K
+  { id: 'Co-op (50%)', col: 'M', group: '' },
+];
+
+// Vendors the app recognises out of the box. It also learns your own (Settings › Vendor memory).
+const KNOWN_VENDORS = [
+  ['costco','Costco','Others'],['safeway','Safeway','Others'],['whole foods','Whole Foods','Others'],['wholefoods','Whole Foods','Others'],
+  ['save-on','Save-On-Foods','Others'],['london drugs','London Drugs','Others'],['walmart','Walmart','Others'],['superstore','Superstore','Others'],
+  ['staples','Staples','Others'],['amazon','Amazon.ca','Others'],['best buy','Best Buy','Others'],['canadian tire','Canadian Tire','Others'],
+  ['shoppers drug','Shoppers Drug Mart','Others'],['ikea','IKEA','Others'],['t&t','T&T Supermarket','Others'],
+  ['starbucks','Starbucks','Meals'],['tim hortons','Tim Hortons','Meals'],['cookies by george','Cookies by George','Meals'],['funk','FUNK Coffee','Meals'],
+  ['uber eats','Uber Eats','Meals'],['doordash','DoorDash','Meals'],['skip the dishes','SkipTheDishes','Meals'],['earls','Earls','Meals'],['cactus club','Cactus Club','Meals'],
+  ['impark','Impark','Parking'],['easypark','EasyPark','Parking'],['paybyphone','PayByPhone','Parking'],['honk','HonkMobile','Parking'],['diamond parking','Diamond Parking','Parking'],
+  ['esso','Esso','Gas'],['shell','Shell','Gas'],['petro-canada','Petro-Canada','Gas'],['petro canada','Petro-Canada','Gas'],['chevron','Chevron','Gas'],['husky','Husky','Gas'],['mobil','Mobil','Gas'],['co-op gas','Co-op Gas','Gas'],
+  ['air canada','Air Canada','Airfare'],['westjet','WestJet','Airfare'],['flair','Flair Airlines','Airfare'],['porter','Porter Airlines','Airfare'],['harbour air','Harbour Air','Airfare'],
+  ['marriott','Marriott','Hotel'],['hilton','Hilton','Hotel'],['hyatt','Hyatt','Hotel'],['fairmont','Fairmont','Hotel'],['sheraton','Sheraton','Hotel'],['best western','Best Western','Hotel'],['holiday inn','Holiday Inn','Hotel'],
+];
+// Clues for vendors whose name is only in the logo (OCR can't read logos)
+const VENDOR_HINTS = [[/\bmember\s*#?\s*\d{9,}|wholesale/i, 'Costco', 'Others'], [/amazon\.c(a|om)/i, 'Amazon.ca', 'Others'], [/squareup|square receipt/i, '', '']];
+const CATEGORY_WORDS = [
+  [/parking|parkade|stall #/i, 'Parking'], [/\bhotel\b|\binn\b|suites|room charge|folio/i, 'Hotel'],
+  [/\bfuel\b|litre|\bpump\b|unleaded|gasoline/i, 'Gas'], [/airline|boarding|itinerary|flight/i, 'Airfare'],
+  [/restaurant|cafe|café|coffee|bistro|grill|pizza|sushi|kitchen|server:|gratuity|\btip\b/i, 'Meals'],
+];
+
+// Starting templates. Your real ones (with email addresses) live in expense-settings.json
+// in your OneDrive folder, NOT in this code, because this code is public on GitHub.
+const DEFAULT_TEMPLATES = [
+  { id: 'claim', name: 'Expense Claim', note: 'Personal reimbursement – one email for all receipts',
+    to: '', cc: '', approverName: '', mode: 'batch', excel: true, signature: true,
+    excelTitle: 'EXPENSE REPORT - Office Expense', excelFile: 'Expense_Report_{{name_}}_{{today_ymd}}',
+    attachName: 'receipt_{{n}}',
+    subject: 'Expense Claim - {{name}} - {{today}}',
+    body: 'Hi,\n\nPlease find attached the expense claim for me for {{period}} for {{summary}}.\n\nTotal reimbursement: {{total}} CAD\n\nAttachments include the completed spreadsheet and receipts/invoices.\n\nThank you.' },
+  { id: 'card', name: 'Corporate Credit Card', note: 'Company card purchase – one email per receipt',
+    to: '', cc: '', approverName: '', mode: 'each', excel: false, signature: true,
+    excelTitle: 'EXPENSE REPORT - Office Expense', excelFile: 'Expense_Report_{{name_}}_{{today_ymd}}',
+    attachName: 'Receipt - {{vendor}} - {{date_ymd}}',
+    subject: 'Corporate Credit Card Payment Request - {{today_ymd}} {{vendor}}',
+    body: 'Hi Accounting Team,\n\nPlease process the following corporate credit card payment request:\n\nBusiness Purpose: {{purpose}}\nVendor: {{vendor}}\nAmount: {{amount}}\nManagement Approval Required: {{approval}}\n\nSupporting documents are attached for reference.\n\nPlease let me know if any additional information is required and let me know if you have any questions.\n\nThank you,' },
+];
+const DEFAULT_SETTINGS = {
+  appName: DEFAULT_APP_NAME, name: '', payableTo: '', signature: '', disclaimer: '',
+  shrinkPhotos: true, defaultSummary: 'various office/seminar/meeting expenses',
+  templates: DEFAULT_TEMPLATES, lastTemplate: 'claim', vendors: {}, history: [], savedAt: 0,
+};
+const PLACEHOLDERS = [
+  ['name','Your name'],['total','Total, e.g. $339.27'],['count','Number of receipts'],['period','Months covered, e.g. September and October 2026'],
+  ['summary','The "what for" line you type'],['today','Today, MM/DD/YYYY'],['today_ymd','Today, YYYYMMDD'],['approver','Approver name on the template'],
+  ['lines','A list of every receipt'],['vendor','Vendor (one-per-receipt emails)'],['amount','Amount (one-per-receipt)'],['date','Receipt date MM/DD/YYYY'],
+  ['date_ymd','Receipt date YYYYMMDD'],['purpose','Description / business purpose'],['category','Category'],['approval','Management approval Yes/No'],['n','Receipt number'],
+];
+
+/* ---------- 2. State ---------- */
+let S = load();                 // saved settings (templates, vendors, history…)
+let lines = [];                 // receipts on the current submission (kept in memory only)
+let sub = { tplId: S.lastTemplate, summary: S.defaultSummary, includeExcel: null, result: null };
+let folder = null;              // OneDrive folder handle
+let folderOK = false;           // permission granted this session
+let editTplId = null;
+let ocrWorker = null, ocrQueue = Promise.resolve();
+let hist = { items: null, loading: false, error: '' };   // History list (read from the OneDrive folder)
+let hf = { q: '', tpl: '', month: '', min: '', max: '' }; // History filters
+const hsel = new Set(), hopen = new Set();                // ticked / expanded submissions
+
+/* ---------- 3. Helpers ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const num = v => { const n = parseFloat(String(v).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? Math.round(n * 100) / 100 : 0; };
+const money = n => '$' + num(n).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pad = n => String(n).padStart(2, '0');
+const isoToday = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const mdy = iso => iso ? `${iso.slice(5, 7)}/${iso.slice(8, 10)}/${iso.slice(0, 4)}` : '';
+const ymd = iso => iso ? iso.replaceAll('-', '') : '';
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const tplById = id => S.templates.find(t => t.id === id) || S.templates[0];
+const curTpl = () => tplById(sub.tplId);
+// File names: letters, digits, spaces, . _ - only (safe for OneDrive and Outlook)
+const safeName = s => String(s).replace(/\//g, '-').replace(/&/g, 'and').replace(/[^\p{L}\p{N} ._-]+/gu, '').replace(/\s+/g, ' ').trim().slice(0, 120) || 'file';
+const extOf = name => (name.match(/\.([a-z0-9]+)$/i) || [, ''])[1].toLowerCase();
+function toast(msg, ms = 2800) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), ms);
+}
+function download(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+const libCache = {};
+function loadLib(key) {
+  if (libCache[key]) return libCache[key];
+  return libCache[key] = new Promise((ok, fail) => {
+    const s = document.createElement('script'); s.src = LIBS[key].src; s.integrity = LIBS[key].sri; s.crossOrigin = 'anonymous';
+    s.onload = ok; s.onerror = () => { delete libCache[key]; fail(new Error('Could not load ' + key + ' library (check internet).')); };
+    document.head.appendChild(s);
+  });
+}
+function periodText(isoDates) {
+  const keys = [...new Set(isoDates.filter(Boolean).map(d => d.slice(0, 7)))].sort();
+  if (!keys.length) return '';
+  const byYear = {};
+  keys.forEach(k => (byYear[k.slice(0, 4)] ||= []).push(MONTHS[+k.slice(5, 7) - 1]));
+  const join = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  const parts = Object.entries(byYear).map(([y, ms]) => join(ms) + ' ' + y);
+  return join(parts);
+}
+
+/* ---------- 4. Saving on this device ---------- */
+function load() {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (e) {}
+  return normalise(s);
+}
+function normalise(s) {
+  const out = Object.assign({}, structuredClone(DEFAULT_SETTINGS), s || {});
+  if (!Array.isArray(out.templates) || !out.templates.length) out.templates = structuredClone(DEFAULT_TEMPLATES);
+  out.templates = out.templates.map(t => Object.assign({}, structuredClone(DEFAULT_TEMPLATES[0]), { note: '' }, t));
+  out.vendors ||= {}; out.history ||= [];
+  return out;
+}
+let saveTimer = null;
+function save(now) {
+  S.savedAt = Date.now();
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { toast('Could not save settings in this browser.'); }
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(writeSettingsFile, now ? 0 : 800);
+}
+
+/* ---------- 5. Start-up ---------- */
+async function start() {
+  window.addEventListener('hashchange', render);
+  setupDrop();
+  document.addEventListener('paste', e => {
+    if (route() !== 'new') return;
+    const files = [...(e.clipboardData?.files || [])];
+    if (files.length) { e.preventDefault(); addFiles(files); }
+  });
+  window.addEventListener('beforeunload', e => { if (lines.length && !sub.result) { e.preventDefault(); e.returnValue = ''; } });
+  await reattachFolder();
+  vendorDatalist();
+  render();
+}
+
+/* ---------- 6. Router ---------- */
+const route = () => (location.hash.slice(1).split('/')[0] || 'new');
+function render() {
+  $('#appName').textContent = S.appName || DEFAULT_APP_NAME;
+  document.title = S.appName || DEFAULT_APP_NAME;
+  $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.r === route()));
+  renderFolderState();
+  const r = route();
+  const views = { new: viewNew, history: viewHistory, templates: viewTemplates, settings: viewSettings };
+  $('#app').innerHTML = (views[r] || viewNew)();
+  if (r === 'new') { refreshTotals(); refreshPreview(); }
+  if (r === 'history') renderHistResults();
+}
+
+/* ---------- 7a. View: New submission ---------- */
+function setupBanner() {
+  const out = [];
+  if (!('showDirectoryPicker' in window)) out.push(`<div class="banner warn">Saving to your OneDrive folder needs Chrome or Edge on a computer. You can still create drafts – they'll download instead.</div>`);
+  else if (!folder) out.push(`<div class="banner warn"><span>Pick your OneDrive folder so every submission (receipts, Excel and email) is saved there.</span><button class="btn primary sm" data-act="pickFolder">Choose OneDrive folder</button></div>`);
+  else if (!folderOK) out.push(`<div class="banner warn"><span>Reconnect OneDrive folder “${esc(folder.name)}” to keep saving there.</span><button class="btn primary sm" data-act="reconnect">Reconnect</button><span class="small muted">Tip: choose “Allow on every visit” when Chrome asks.</span></div>`);
+  if (!S.name) out.push(`<div class="banner warn"><span>Add your name and signature first.</span><a class="btn sm" href="#settings">Open Settings</a></div>`);
+  const t = curTpl();
+  if (t && !t.to) out.push(`<div class="banner warn"><span>The “${esc(t.name)}” template has no recipient yet.</span><a class="btn sm" href="#templates/${esc(t.id)}">Edit template</a><span class="small muted">or load your settings file in Settings › Backup.</span></div>`);
+  return out.join('');
+}
+function viewNew() {
+  const t = curTpl();
+  const usesAppr = /\{\{approval\}\}/.test(t.subject + t.body);
+  const usesSummary = /\{\{summary\}\}/.test(t.subject + t.body);
+  const inclExcel = sub.includeExcel ?? t.excel;
+  if (sub.result) return viewResult();
+  return `${setupBanner()}
+  <div class="card"><h2><span class="num">1</span>Choose the email template</h2>
+    <div class="tpls">${S.templates.map(x => `<button class="tpl ${x.id === t.id ? 'on' : ''}" data-act="pickTpl" data-id="${esc(x.id)}"><b>${esc(x.name)}</b><span class="small muted">${esc(x.note || (x.mode === 'each' ? 'One email per receipt' : 'One email for all receipts'))}</span><br><span class="small muted">To: ${esc(x.to || '—')}</span></button>`).join('')}</div>
+  </div>
+  <div class="card"><h2><span class="num">2</span>Add receipts</h2>
+    <div class="drop" id="drop" data-act="browse"><b>Drop receipts here</b> or click to choose · PDF, JPG, PNG · you can also paste a screenshot (Ctrl+V)</div>
+  </div>
+  <div class="card"><h2><span class="num">3</span>Check what was read <span class="small muted" style="font-weight:400">– yellow fields are guesses, please check them</span></h2>
+    <div id="lines">${lines.length ? lines.map(l => lineHTML(l, usesAppr, t)).join('') : '<p class="muted">No receipts yet.</p>'}</div>
+  </div>
+  <div class="card"><h2><span class="num">4</span>Create the email draft</h2>
+    <div class="sum">
+      <div><div class="small muted">Total</div><div class="big" id="sumTotal">$0.00</div></div>
+      <div><div class="small muted">Receipts</div><div class="big" id="sumCount">0</div></div>
+      <div><div class="small muted">Period</div><div id="sumPeriod" style="font-weight:600">—</div></div>
+      ${usesSummary ? `<div style="flex:1;min-width:260px"><label class="f">What the expenses were for</label><input type="text" data-sub="summary" value="${esc(sub.summary)}"></div>` : ''}
+    </div>
+    <div class="row" style="margin-top:12px">
+      <label class="row small"><input type="checkbox" data-sub="includeExcel" ${inclExcel ? 'checked' : ''}> Include the Excel expense report</label>
+      <span class="small muted">${t.mode === 'each' ? 'One email per receipt.' : 'One email with all receipts attached.'}</span>
+    </div>
+    <div id="preview"></div>
+    <div class="actions" style="margin-top:14px">
+      <button class="btn primary" data-act="create">Create email draft${t.mode === 'each' ? 's' : ''}</button>
+      <button class="btn" data-act="excelOnly">Download Excel only</button>
+      <button class="btn danger" data-act="clearAll">Clear receipts</button>
+    </div>
+  </div>`;
+}
+function lineHTML(l, usesAppr, t) {
+  const g = f => l.guess[f] ? 'guess' : '';
+  const thumb = l.thumb ? `style="background-image:url('${l.thumb}')"` : '';
+  const badge = { reading: '<span class="badge">Reading…</span>', done: '<span class="badge ok">Read</span>', check: '<span class="badge warn">Please check</span>', error: `<span class="badge err">${esc(l.error || 'Could not read')}</span>` }[l.status] || '';
+  return `<div class="line" data-line="${l.id}">
+    <button class="thumb" data-act="zoom" data-id="${l.id}" ${thumb}>${l.thumb ? '' : (l.isPdf ? 'PDF' : '…')}</button>
+    <div>
+      <div class="lhead"><span class="fn" title="${esc(l.name)}">${esc(l.name)}</span><span data-badge>${badge}</span>
+        <span class="sp"><button class="btn sm" data-act="reread" data-id="${l.id}" title="Read the receipt again">Re-read</button><button class="btn sm" data-act="showText" data-id="${l.id}">Text</button><button class="btn sm danger" data-act="removeLine" data-id="${l.id}">Remove</button></span></div>
+      <div class="lfields ${usesAppr ? 'appr' : ''}">
+        <div><label class="f">Date</label><input type="date" class="${g('date')}" data-f="date" value="${esc(l.date)}"></div>
+        <div><label class="f">Vendor</label><input type="text" class="${g('vendor')}" data-f="vendor" value="${esc(l.vendor)}" list="vendorList"></div>
+        <div><label class="f">Amount</label><input type="number" step="0.01" min="0" class="${g('amount')}" data-f="amount" value="${esc(l.amount)}"></div>
+        <div><label class="f">Category</label><select class="${g('category')}" data-f="category">${CATEGORIES.map(c => `<option ${c.id === l.category ? 'selected' : ''}>${esc(c.id)}</option>`).join('')}</select></div>
+        <div><label class="f">${t.mode === 'each' ? 'Business purpose' : 'Description'}</label><input type="text" class="${g('description')}" data-f="description" value="${esc(l.description)}" placeholder="e.g. Snacks for office"></div>
+        ${usesAppr ? `<div><label class="f">Approval</label><select data-f="approval"><option ${l.approval === 'No' ? 'selected' : ''}>No</option><option ${l.approval === 'Yes' ? 'selected' : ''}>Yes</option></select></div>` : ''}
+      </div>
+      <div class="chips" data-chips>${chipsHTML(l)}</div>
+    </div>
+  </div>`;
+}
+function chipsHTML(l) {
+  const a = (l.amountChoices || []).filter(x => num(x) !== num(l.amount)).slice(0, 4);
+  const d = (l.dateChoices || []).filter(x => x !== l.date).slice(0, 3);
+  let h = '';
+  if (a.length) h += `Other amounts found: ${a.map(x => `<button class="chip" data-act="useChip" data-id="${l.id}" data-f="amount" data-v="${x}">${money(x)}</button>`).join('')} `;
+  if (d.length) h += `Other dates: ${d.map(x => `<button class="chip" data-act="useChip" data-id="${l.id}" data-f="date" data-v="${x}">${mdy(x)}</button>`).join('')}`;
+  if (l.dateFromFile) h += ` <span>Date taken from the file because none was found on the receipt.</span>`;
+  return h;
+}
+function vendorDatalist() {
+  let dl = $('#vendorList');
+  if (!dl) { dl = document.createElement('datalist'); dl.id = 'vendorList'; document.body.appendChild(dl); }
+  const names = new Set([...Object.values(S.vendors).map(v => v.vendor), ...KNOWN_VENDORS.map(v => v[1])]);
+  dl.innerHTML = [...names].sort().map(n => `<option value="${esc(n)}">`).join('');
+}
+function refreshTotals() {
+  if (!$('#sumTotal')) return;
+  $('#sumTotal').textContent = money(lines.reduce((a, l) => a + num(l.amount), 0));
+  $('#sumCount').textContent = lines.length;
+  $('#sumPeriod').textContent = periodText(lines.map(l => l.date)) || '—';
+}
+let pvTimer;
+function refreshPreview() {
+  clearTimeout(pvTimer);
+  pvTimer = setTimeout(() => {
+    const box = $('#preview'); if (!box) return;
+    if (!lines.length) { box.innerHTML = ''; return; }
+    const mails = planEmails();
+    const show = mails.slice(0, 3);
+    box.innerHTML = show.map(m => `<div class="preview"><div class="hdr">
+      <div><b>To:</b> ${esc(m.to || '—')}</div>${m.cc ? `<div><b>Cc:</b> ${esc(m.cc)}</div>` : ''}<div><b>Subject:</b> ${esc(m.subject)}</div>
+      <div class="atts">${m.attachments.map(a => `<span class="att">📎 ${esc(a.name)}</span>`).join('')}</div></div>
+      <div class="body">${m.html}</div></div>`).join('') + (mails.length > 3 ? `<p class="small muted">…and ${mails.length - 3} more email(s).</p>` : '');
+  }, 250);
+}
+function viewResult() {
+  const r = sub.result;
+  return `<div class="card"><h2>✅ Draft${r.emails.length > 1 ? 's' : ''} ready</h2>
+    <p>${r.emails.length > 1 ? `${r.emails.length} email drafts were downloaded.` : 'The email draft was downloaded.'} Open it from your browser's downloads (or double-click it in the OneDrive folder) and it opens in Outlook as a new email with everything attached. Check it, then press Send.</p>
+    ${r.savedTo ? `<div class="banner ok">Saved to OneDrive › ${esc(r.savedTo)}</div>` : `<div class="banner warn">Not saved to OneDrive (${esc(r.saveNote || 'no folder connected')}). The files were downloaded instead.</div>`}
+    <table class="t"><tr><th>Email</th><th>To</th><th>Total</th><th></th></tr>
+    ${r.emails.map((m, i) => `<tr><td>${esc(m.subject)}</td><td>${esc(m.to)}</td><td>${esc(m.total)}</td><td><button class="btn sm" data-act="redownload" data-i="${i}">Open draft again</button></td></tr>`).join('')}
+    </table>
+    <div class="actions" style="margin-top:14px">${r.excel ? '<button class="btn" data-act="redownloadExcel">Download Excel</button>' : ''}<button class="btn primary" data-act="startNew">Start a new submission</button></div>
+  </div>`;
+}
+
+/* ---------- 7b. View: History ---------- */
+// The list is rebuilt from your OneDrive folder (each submission's submission.json), so it works on any computer.
+function viewHistory() {
+  if (!hist.items && !hist.loading) setTimeout(scanHistory, 0);
+  const canScan = folder && folderOK;
+  return `${!folder ? `<div class="banner warn"><span>Link your OneDrive folder to see every submission saved there.</span><button class="btn primary sm" data-act="pickFolder">Choose OneDrive folder</button></div>`
+    : !folderOK ? `<div class="banner warn"><span>Reconnect “${esc(folder.name)}” to see and download past submissions.</span><button class="btn primary sm" data-act="reconnect">Reconnect</button></div>` : ''}
+  <div class="card"><h2>Past submissions ${canScan ? `<button class="btn sm" data-act="histScan" style="margin-left:auto">↻ Refresh from folder</button>` : ''}</h2>
+    <div class="hfilters">
+      <div><label class="f">Search (vendor, description, subject…)</label><input type="text" data-hf="q" value="${esc(hf.q)}" placeholder="e.g. Costco"></div>
+      <div><label class="f">Template</label><select data-hf="tpl" id="hfTpl"></select></div>
+      <div><label class="f">Month</label><select data-hf="month" id="hfMonth"></select></div>
+      <div><label class="f">Amount from</label><input type="number" step="0.01" data-hf="min" value="${esc(hf.min)}"></div>
+      <div><label class="f">to</label><input type="number" step="0.01" data-hf="max" value="${esc(hf.max)}"></div>
+      <div style="align-self:end"><button class="btn sm" data-act="hfClear">Clear filters</button></div>
+    </div>
+    <div id="histResults"></div>
+  </div>`;
+}
+function histFiltered() {
+  const items = hist.items || [];
+  const q = hf.q.trim().toLowerCase(), min = hf.min === '' ? null : num(hf.min), max = hf.max === '' ? null : num(hf.max);
+  return items.filter(x => (!q || x.hay.includes(q)) && (!hf.tpl || x.template === hf.tpl) && (!hf.month || (x.date || '').startsWith(hf.month))
+    && (min === null || (x.total ?? 0) >= min) && (max === null || (x.total ?? 0) <= max));
+}
+function renderHistResults() {
+  const box = $('#histResults'); if (!box) return;
+  const items = hist.items || [];
+  // filter dropdowns (built from what's in the folder)
+  const opts = (vals, cur, all) => `<option value="">${all}</option>` + vals.map(v => `<option value="${esc(v[0])}" ${v[0] === cur ? 'selected' : ''}>${esc(v[1])}</option>`).join('');
+  const tpls = [...new Set(items.map(x => x.template).filter(Boolean))].sort().map(t => [t, t]);
+  const months = [...new Set(items.map(x => (x.date || '').slice(0, 7)).filter(Boolean))].sort().reverse().map(m => [m, MONTHS[+m.slice(5) - 1] + ' ' + m.slice(0, 4)]);
+  if ($('#hfTpl')) $('#hfTpl').innerHTML = opts(tpls, hf.tpl, 'All templates');
+  if ($('#hfMonth')) $('#hfMonth').innerHTML = opts(months, hf.month, 'All months');
+  if (hist.loading) { box.innerHTML = `<p class="muted">Reading your OneDrive folder… ${hist.progress || ''}</p>`; return; }
+  if (hist.error) { box.innerHTML = `<p class="muted">${esc(hist.error)}</p>`; return; }
+  const list = histFiltered();
+  const shownKeys = list.filter(x => x.inFolder).map(x => x.key);
+  const selShown = shownKeys.filter(k => hsel.has(k));
+  const total = list.reduce((a, x) => a + (x.total || 0), 0);
+  if (!items.length) { box.innerHTML = '<p class="muted">Nothing yet. Submissions you create show here.</p>'; return; }
+  box.innerHTML = `<div class="hsum"><b>${list.length}</b> submission${list.length === 1 ? '' : 's'} shown · total <b>${money(total)}</b>
+      <span class="sp"><button class="btn sm" data-act="hZipSel" ${selShown.length ? '' : 'disabled'}>Download ${selShown.length || ''} selected as zip</button>
+      <button class="btn sm primary" data-act="hZipShown" ${shownKeys.length ? '' : 'disabled'}>Download all shown as zip</button></span></div>
+    <span id="zipStatus" class="small muted"></span>
+    <table class="t hist"><tr><th><input type="checkbox" data-hselall ${shownKeys.length && selShown.length === shownKeys.length ? 'checked' : ''} title="Select all shown"></th><th>Date</th><th>Template</th><th>Subject / vendors</th><th>Receipts</th><th style="text-align:right">Total</th><th></th></tr>
+    ${list.map(x => histRow(x)).join('') || '<tr><td colspan="7" class="muted">No submissions match these filters.</td></tr>'}</table>
+    <p class="small muted">Removing a submission from the app doesn't delete it. To delete one, delete its folder in OneDrive.</p>`;
+}
+function histRow(x) {
+  const open = hopen.has(x.key);
+  const vendors = [...new Set((x.receipts || []).map(r => r.vendor).filter(Boolean))].join(', ');
+  return `<tr class="${open ? 'open' : ''}">
+    <td>${x.inFolder ? `<input type="checkbox" data-hsel="${esc(x.key)}" ${hsel.has(x.key) ? 'checked' : ''}>` : ''}</td>
+    <td style="white-space:nowrap">${esc(mdy(x.date))}</td><td>${esc(x.template || '—')}</td>
+    <td>${esc(x.subject || x.name)}<div class="small muted">${esc(vendors)}${x.inFolder ? '' : ' · <span style="color:var(--amber)">not in the folder</span>'}</div></td>
+    <td>${x.count ?? '—'}</td><td style="text-align:right">${x.total == null ? '—' : money(x.total)}</td>
+    <td style="white-space:nowrap">${x.inFolder ? `<button class="btn sm" data-act="hToggle" data-id="${esc(x.key)}">${open ? 'Hide files' : 'Files'}</button> <button class="btn sm" data-act="hZipOne" data-id="${esc(x.key)}">Zip</button>`
+      : `<button class="btn sm danger" data-act="histDel" data-id="${esc(x.id)}">Remove</button>`}</td></tr>
+  ${open ? `<tr class="hfiles"><td></td><td colspan="6">
+    ${(x.receipts || []).length ? `<table class="t mini"><tr><th>Date</th><th>Vendor</th><th>Category</th><th>Description</th><th style="text-align:right">Amount</th></tr>${x.receipts.map(r => `<tr><td>${esc(mdy(r.date))}</td><td>${esc(r.vendor)}</td><td>${esc(r.category)}</td><td>${esc(r.description)}</td><td style="text-align:right">${money(r.amount)}</td></tr>`).join('')}</table>` : ''}
+    <div class="flist">${x.files.filter(f => f !== 'submission.json').map(f => `<button class="btn sm" data-act="hFile" data-id="${esc(x.key)}" data-v="${esc(f)}" title="Download">${fileIcon(f)} ${esc(f)}</button>`).join('')}</div>
+    <div class="small muted">In OneDrive › ${esc(folder ? folder.name : '')} › ${esc(x.key.replace('/', ' › '))}</div></td></tr>` : ''}`;
+}
+const fileIcon = f => ({ eml: '✉️', xlsx: '📊', pdf: '📄', json: '🗒️' }[extOf(f)] || '🖼️');
+
+/* ---------- 7c. View: Email templates ---------- */
+function viewTemplates() {
+  const id = location.hash.split('/')[1];
+  editTplId = (id && S.templates.some(t => t.id === id)) ? id : (editTplId && S.templates.some(t => t.id === editTplId) ? editTplId : S.templates[0].id);
+  const t = tplById(editTplId);
+  const fld = (k, label, type = 'text', hint = '') => `<div><label class="f">${label}</label><input type="${type}" data-tpl="${k}" value="${esc(t[k])}">${hint ? `<div class="small muted">${hint}</div>` : ''}</div>`;
+  return `<div class="split">
+  <div class="card tlist"><h2>Templates</h2>${S.templates.map(x => `<a href="#templates/${esc(x.id)}" class="${x.id === t.id ? 'on' : ''}">${esc(x.name)}</a>`).join('')}
+    <div class="row" style="margin-top:12px"><button class="btn sm" data-act="tplNew">+ New</button><button class="btn sm" data-act="tplCopy">Duplicate</button></div></div>
+  <div class="card"><h2>Edit “${esc(t.name)}”</h2>
+    <div class="grid2">
+      ${fld('name', 'Template name')}${fld('note', 'Short note (shown on the button)')}
+      ${fld('to', 'To', 'text', 'Separate several with ;  e.g. Jane Doe &lt;jane@company.com&gt;')}${fld('cc', 'Cc', 'text', 'Optional')}
+      ${fld('approverName', 'Approver name (for {{approver}} and the Excel)')}
+      <div><label class="f">Send as</label><select data-tpl="mode"><option value="batch" ${t.mode === 'batch' ? 'selected' : ''}>One email with all receipts</option><option value="each" ${t.mode === 'each' ? 'selected' : ''}>One email per receipt</option></select></div>
+    </div>
+    <div style="margin-top:12px">${fld('subject', 'Subject')}</div>
+    <div style="margin-top:12px"><label class="f">Email body (your signature is added at the end)</label><textarea data-tpl="body" rows="12">${esc(t.body)}</textarea></div>
+    <div class="small muted" style="margin:8px 0 4px">Click to copy a placeholder:</div>
+    <div class="ph">${PLACEHOLDERS.map(([k, d]) => `<code data-act="copyPh" data-v="{{${k}}}" title="${esc(d)}">{{${k}}}</code>`).join('')}</div>
+    <div class="grid2" style="margin-top:14px">
+      <label class="row small"><input type="checkbox" data-tpl="excel" ${t.excel ? 'checked' : ''}> Attach the Excel expense report by default</label>
+      <label class="row small"><input type="checkbox" data-tpl="signature" ${t.signature ? 'checked' : ''}> Add my signature</label>
+      ${fld('excelTitle', 'Excel title (cell A1)')}${fld('excelFile', 'Excel file name (no .xlsx)')}
+      ${fld('attachName', 'Receipt file names', 'text', 'e.g. receipt_{{n}} – the file type is added for you')}
+    </div>
+    <div class="actions" style="margin-top:16px"><button class="btn danger" data-act="tplDel" ${S.templates.length < 2 ? 'disabled' : ''}>Delete template</button><span class="small muted">Changes save as you type.</span></div>
+  </div></div>`;
+}
+
+/* ---------- 7d. View: Settings ---------- */
+function viewSettings() {
+  // one row per vendor (the same vendor can be remembered under a couple of spellings)
+  const vend = Object.values(Object.entries(S.vendors).reduce((a, [k, v]) => { const g = v.vendor + '|' + v.category + '|' + v.description; (a[g] ||= [[], v])[0].push(k); return a; }, {})).map(([keys, v]) => [keys.join(','), v]);
+  return `<div class="card"><h2>About you</h2><div class="grid2">
+    <div><label class="f">Your name</label><input type="text" data-set="name" value="${esc(S.name)}"></div>
+    <div><label class="f">Payable to (Excel) – leave blank to use your name</label><input type="text" data-set="payableTo" value="${esc(S.payableTo)}"></div>
+    <div><label class="f">Email signature</label><textarea data-set="signature" rows="7">${esc(S.signature)}</textarea></div>
+    <div><label class="f">Confidentiality note (shown small, under the signature)</label><textarea data-set="disclaimer" rows="7">${esc(S.disclaimer)}</textarea></div>
+    <div><label class="f">Default “what the expenses were for” line</label><input type="text" data-set="defaultSummary" value="${esc(S.defaultSummary)}"></div>
+    <div><label class="f">App name</label><input type="text" data-set="appName" value="${esc(S.appName)}"></div>
+  </div>
+  <label class="row small" style="margin-top:12px"><input type="checkbox" data-set="shrinkPhotos" ${S.shrinkPhotos ? 'checked' : ''}> Shrink phone photos before attaching (keeps emails small; PDFs are never changed)</label>
+  <p class="small muted">Outlook doesn't add your signature to drafts made this way, so the app adds the one above.</p></div>
+
+  <div class="card"><h2>OneDrive folder</h2>
+    ${'showDirectoryPicker' in window ? `<p>${folder ? `Linked to <b>${esc(folder.name)}</b> ${folderOK ? '<span class="badge ok">connected</span>' : '<span class="badge warn">needs reconnecting</span>'}` : 'No folder linked yet.'}</p>
+    <div class="actions">${folder && !folderOK ? '<button class="btn primary" data-act="reconnect">Reconnect</button>' : ''}<button class="btn" data-act="pickFolder">${folder ? 'Change folder' : 'Choose OneDrive folder'}</button></div>
+    <p class="small muted">Each submission is saved as <i>Year › Date Template - Name</i> with the receipts, the Excel, the email (.eml) and a details file. Your settings are kept there too, in ${SETTINGS_FILE}.</p>`
+    : '<p class="muted">Needs Chrome or Edge on a computer.</p>'}
+  </div>
+
+  <div class="card"><h2>Vendor memory</h2><p class="small muted">When you create a draft, the app remembers each vendor's category and description and fills them in next time.</p>
+  ${vend.length ? `<table class="t"><tr><th>Vendor</th><th>Category</th><th>Description</th><th></th></tr>${vend.map(([k, v]) => `<tr><td>${esc(v.vendor)}</td><td>${esc(v.category)}</td><td>${esc(v.description)}</td><td><button class="btn sm danger" data-act="vendDel" data-id="${esc(k)}">Forget</button></td></tr>`).join('')}</table>` : '<p class="muted">Nothing learned yet.</p>'}</div>
+
+  <div class="card"><h2>Backup</h2><p class="small muted">Your templates, signature, vendor memory and history. Keep this file off GitHub – it has email addresses in it.</p>
+  <div class="actions"><button class="btn" data-act="exportSettings">Download settings file</button><button class="btn" data-act="importSettings">Load settings file</button></div></div>`;
+}
+
+/* ---------- 8. Button clicks ---------- */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act, id = b.dataset.id;
+  const L = () => lines.find(l => l.id === id);
+  try {
+    switch (act) {
+      case 'help': return showHelp();
+      case 'browse': return $('#filePick').click();
+      case 'pickTpl': sub.tplId = id; sub.includeExcel = null; S.lastTemplate = id; save(); return render();
+      case 'zoom': { const l = L(); if (!l) return; return modal(l.isPdf ? `<iframe src="${l.url}" style="width:80vw;height:80vh;border:0"></iframe>` : `<img src="${l.url}" alt="">`); }
+      case 'showText': { const l = L(); return modal(`<h2>Text read from ${esc(l.name)}</h2><pre style="white-space:pre-wrap;font-size:12px">${esc(l.text || '(nothing yet)')}</pre>`); }
+      case 'removeLine': lines = lines.filter(l => l.id !== id); return render();
+      case 'reread': { const l = L(); l.guess = {}; ['date', 'vendor', 'amount', 'description'].forEach(f => l[f] = ''); l.category = 'Others'; l.status = 'reading'; render(); return readReceipt(l); }
+      case 'useChip': { const l = L(); l[b.dataset.f] = b.dataset.v; l.guess[b.dataset.f] = false; return render(); }
+      case 'clearAll': if (lines.length && !confirm('Remove all receipts from this submission?')) return; lines = []; return render();
+      case 'create': return createSubmission();
+      case 'excelOnly': { if (!checkLines(true)) return; const t = curTpl(); const blob = await buildExcel(lines, t); return download(blob, excelName(t)); }
+      case 'redownload': { const m = sub.result.emails[+b.dataset.i]; return download(m.blob, m.file); }
+      case 'redownloadExcel': return download(sub.result.excel.blob, sub.result.excel.name);
+      case 'startNew': lines = []; sub = { tplId: sub.tplId, summary: S.defaultSummary, includeExcel: null, result: null }; return render();
+      case 'pickFolder': return pickFolder();
+      case 'reconnect': return reconnect();
+      case 'histScan': return scanHistory();
+      case 'histDel': S.history = S.history.filter(x => x.id !== id); save(); hist.items = null; return render();
+      case 'hToggle': hopen.has(id) ? hopen.delete(id) : hopen.add(id); return renderHistResults();
+      case 'hFile': { const f = await subFolderFile(id, b.dataset.v); return download(f, b.dataset.v); }
+      case 'hZipOne': return zipSubmissions([id]);
+      case 'hZipSel': return zipSubmissions(histFiltered().filter(x => x.inFolder && hsel.has(x.key)).map(x => x.key));
+      case 'hZipShown': return zipSubmissions(histFiltered().filter(x => x.inFolder).map(x => x.key));
+      case 'hfClear': hf = { q: '', tpl: '', month: '', min: '', max: '' }; return render();
+      case 'vendDel': id.split(',').forEach(k => delete S.vendors[k]); save(); return render();
+      case 'tplNew': { const t = Object.assign(structuredClone(DEFAULT_TEMPLATES[0]), { id: uid(), name: 'New template', to: '', cc: '', note: '' }); S.templates.push(t); save(); location.hash = '#templates/' + t.id; return; }
+      case 'tplCopy': { const t = Object.assign(structuredClone(tplById(editTplId)), { id: uid() }); t.name += ' (copy)'; S.templates.push(t); save(); location.hash = '#templates/' + t.id; return; }
+      case 'tplDel': { const t = tplById(editTplId); if (!confirm(`Delete the template “${t.name}”?`)) return; S.templates = S.templates.filter(x => x.id !== t.id); save(); location.hash = '#templates'; return render(); }
+      case 'copyPh': await navigator.clipboard?.writeText(b.dataset.v).catch(() => {}); return toast('Copied ' + b.dataset.v);
+      case 'exportSettings': return download(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }), SETTINGS_FILE);
+      case 'importSettings': return $('#settingsPick').click();
+      case 'closeModal': return $('.modal')?.remove();
+    }
+  } catch (err) { console.error(err); toast(err.message || String(err), 5000); }
+});
+// Typing in fields
+document.addEventListener('input', e => {
+  const el = e.target;
+  const lineEl = el.closest('[data-line]');
+  if (lineEl && el.dataset.f) {
+    const l = lines.find(x => x.id === lineEl.dataset.line); if (!l) return;
+    l[el.dataset.f] = el.value; l.guess[el.dataset.f] = false; el.classList.remove('guess');
+    if (el.dataset.f === 'date' && l.dateFromFile) { l.dateFromFile = false; $('[data-chips]', lineEl).innerHTML = chipsHTML(l); }
+    if (el.dataset.f === 'vendor') applyVendorMemory(l, el.value, lineEl);
+    refreshTotals(); refreshPreview(); return;
+  }
+  if (el.dataset.hf) { hf[el.dataset.hf] = el.value; return renderHistResults(); }
+  if (el.dataset.hsel) { el.checked ? hsel.add(el.dataset.hsel) : hsel.delete(el.dataset.hsel); return renderHistResults(); }
+  if (el.hasAttribute('data-hselall')) { histFiltered().filter(x => x.inFolder).forEach(x => el.checked ? hsel.add(x.key) : hsel.delete(x.key)); return renderHistResults(); }
+  if (el.dataset.sub) { sub[el.dataset.sub] = el.type === 'checkbox' ? el.checked : el.value; refreshPreview(); return; }
+  if (el.dataset.set) { S[el.dataset.set] = el.type === 'checkbox' ? el.checked : el.value; if (el.dataset.set === 'appName') $('#appName').textContent = el.value || DEFAULT_APP_NAME; save(); return; }
+  if (el.dataset.tpl) { const t = tplById(editTplId); t[el.dataset.tpl] = el.type === 'checkbox' ? el.checked : el.value; save(); if (el.dataset.tpl === 'name') { const a = $(`.tlist a.on`); if (a) a.textContent = el.value; } return; }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.id === 'filePick') { addFiles([...el.files]); el.value = ''; return; }
+  if (el.id === 'settingsPick') { importSettings(el.files[0]); el.value = ''; return; }
+});
+function applyVendorMemory(l, vendor, lineEl) {
+  const m = S.vendors[vkey(vendor)]; if (!m) return;
+  if (m.category && (l.guess.category || !l.category || l.category === 'Others')) { l.category = m.category; l.guess.category = true; const s = $('[data-f=category]', lineEl); if (s) { s.value = m.category; s.classList.add('guess'); } }
+  if (m.description && !l.description) { l.description = m.description; l.guess.description = true; const d = $('[data-f=description]', lineEl); if (d) { d.value = m.description; d.classList.add('guess'); } }
+}
+function modal(html) {
+  $('.modal')?.remove();
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="box"><button class="iconbtn x" data-act="closeModal">×</button>${html}</div>`;
+  m.addEventListener('click', e => { if (e.target === m) m.remove(); });
+  document.body.appendChild(m);
+}
+function setupDrop() {
+  document.addEventListener('dragover', e => { if (route() !== 'new') return; e.preventDefault(); $('#drop')?.classList.add('over'); });
+  document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('#drop')?.classList.remove('over'); });
+  document.addEventListener('drop', e => { if (route() !== 'new') return; e.preventDefault(); $('#drop')?.classList.remove('over'); addFiles([...e.dataTransfer.files]); });
+}
+
+/* ---------- 9. Reading receipts (OCR) ---------- */
+function addFiles(files) {
+  if (sub.result) { sub.result = null; lines = []; }
+  for (const f of files) {
+    const ext = extOf(f.name);
+    const isPdf = f.type === 'application/pdf' || ext === 'pdf';
+    const l = { id: uid(), file: f, name: f.name, ext: isPdf ? 'pdf' : ext, isPdf, url: URL.createObjectURL(f), thumb: '', status: 'reading',
+      date: '', vendor: '', amount: '', category: 'Others', description: '', approval: 'No', guess: {}, text: '' };
+    if (/heic|heif/.test(ext) || /heic|heif/.test(f.type)) { l.status = 'error'; l.error = 'HEIC photos can’t be read – save as JPG'; }
+    else if (!isPdf && !f.type.startsWith('image/')) { l.status = 'error'; l.error = 'Not a PDF or image'; }
+    lines.push(l);
+    if (l.status === 'reading') readReceipt(l);
+  }
+  vendorDatalist();
+  render();
+}
+// Each receipt: make a preview + a copy to attach, then read the text.
+async function readReceipt(l) {
+  try {
+    let text = '', clean = false;
+    if (l.isPdf) {
+      const pdf = await openPdf(l.file);
+      l.thumb = (await pdfPageCanvas(pdf, 1, 300)).toDataURL('image/jpeg', 0.8); updateLine(l);
+      text = await pdfText(pdf); clean = true;
+      if (text.replace(/\s/g, '').length < 40) { clean = false; text = await ocr(await pdfPageCanvas(pdf, 1, 2200)); }   // scanned PDF
+      l.send = l.file;                                                                                // PDFs are attached unchanged
+    } else {
+      const bmp = await createImageBitmap(l.file, { imageOrientation: 'from-image' });
+      const c = drawScaled(bmp, PHOTO_MAX_PX);
+      l.thumb = drawScaled(bmp, 300).toDataURL('image/jpeg', 0.8); updateLine(l);
+      l.send = (S.shrinkPhotos && Math.max(bmp.width, bmp.height) > PHOTO_MAX_PX * 1.1) ? await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85)) : l.file;
+      if (l.send !== l.file) l.ext = 'jpg';
+      text = await ocrImage(c);
+    }
+    l.text = text;
+    applyParse(l, parseReceipt(text, clean));
+    if (!l.date && l.file.lastModified) {                 // fall back to the photo/file date
+      const d = new Date(l.file.lastModified); l.date = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; l.guess.date = true; l.dateFromFile = true;
+    }
+    l.status = (l.amount && l.vendor && !l.dateFromFile) ? 'done' : 'check';
+  } catch (err) {
+    console.error(err); l.status = 'error'; l.error = err.message.includes('library') ? err.message : 'Could not read – fill in by hand';
+    l.send ||= l.file;
+  }
+  updateLine(l);
+}
+function applyParse(l, p) {
+  for (const f of ['date', 'vendor', 'amount']) if (!l[f] && p[f]) { l[f] = p[f]; l.guess[f] = true; }
+  l.amountChoices = p.amounts; l.dateChoices = p.dates;
+  const m = S.vendors[vkey(l.vendor)] || (p.vendorKey && S.vendors[p.vendorKey]);
+  if (m) { l.vendor = m.vendor || l.vendor; if (m.category) l.category = m.category; if (m.description && !l.description) { l.description = m.description; l.guess.description = true; } }
+  else if (p.category) l.category = p.category;
+  l.guess.category = true;
+  l.detectedKey = p.vendorKey || vkey(l.vendor);
+}
+// Re-draw just this receipt (keeps your cursor where it is elsewhere)
+function updateLine(l) {
+  const el = $(`[data-line="${l.id}"]`); if (!el) return;
+  if (el.contains(document.activeElement)) {   // you're typing in it – only fill empty boxes
+    for (const f of ['date', 'vendor', 'amount', 'category', 'description']) { const i = $(`[data-f=${f}]`, el); if (i && i !== document.activeElement && !i.value) i.value = l[f]; }
+    $('[data-chips]', el).innerHTML = chipsHTML(l);
+  } else {
+    const t = curTpl(); const tmp = document.createElement('div');
+    tmp.innerHTML = lineHTML(l, /\{\{approval\}\}/.test(t.subject + t.body), t); el.replaceWith(tmp.firstElementChild);
+  }
+  refreshTotals(); refreshPreview();
+}
+function drawScaled(bmp, max) {
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+  return c;
+}
+async function openPdf(file) {
+  await loadLib('pdf');
+  pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER;
+  return pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
+}
+async function pdfPageCanvas(pdf, n, width) {
+  const page = await pdf.getPage(n); const v1 = page.getViewport({ scale: 1 });
+  const vp = page.getViewport({ scale: width / v1.width });
+  const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  await page.render({ canvasContext: g, viewport: vp }).promise; return c;
+}
+async function pdfText(pdf) {
+  let out = '';
+  for (let i = 1; i <= Math.min(pdf.numPages, 3); i++) {
+    const tc = await (await pdf.getPage(i)).getTextContent();
+    out += tc.items.map(it => it.str + (it.hasEOL ? '\n' : ' ')).join('') + '\n';
+  }
+  return out;
+}
+async function getOcr() {
+  if (ocrWorker) return ocrWorker;
+  await loadLib('ocr');
+  return ocrWorker = Tesseract.createWorker('eng', 1, OCR_PATHS);
+}
+// Photos are read twice (plain, and a high-contrast copy) and the results combined – this copes better with phone photos.
+async function ocrImage(c) {
+  const g = toGray(c); const bw = threshold(g);
+  return (await ocr(g, '4')) + '\n' + (await ocr(bw, '11'));
+}
+function ocr(canvas, psm = '3') {
+  const job = ocrQueue.then(async () => {
+    const w = await getOcr();
+    await w.setParameters({ tessedit_pageseg_mode: psm });
+    return (await w.recognize(canvas)).data.text;
+  });
+  ocrQueue = job.catch(() => {});
+  return job;
+}
+function toGray(c) {
+  const o = document.createElement('canvas'); o.width = c.width; o.height = c.height;
+  const g = o.getContext('2d'); g.filter = 'grayscale(1) contrast(1.2)'; g.drawImage(c, 0, 0); return o;
+}
+function threshold(c) {          // local (adaptive) black/white – removes shadows and textured backgrounds
+  const w = c.width, h = c.height, g = c.getContext('2d'), img = g.getImageData(0, 0, w, h), d = img.data;
+  const ii = new Float64Array((w + 1) * (h + 1));
+  for (let y = 0; y < h; y++) { let row = 0; for (let x = 0; x < w; x++) { row += d[(y * w + x) * 4]; ii[(y + 1) * (w + 1) + x + 1] = ii[y * (w + 1) + x + 1] + row; } }
+  const r = Math.max(15, Math.round(w / 40));
+  const out = document.createElement('canvas'); out.width = w; out.height = h;
+  const og = out.getContext('2d'), oi = og.createImageData(w, h), od = oi.data;
+  for (let y = 0; y < h; y++) {
+    const y0 = Math.max(0, y - r), y1 = Math.min(h, y + r + 1);
+    for (let x = 0; x < w; x++) {
+      const x0 = Math.max(0, x - r), x1 = Math.min(w, x + r + 1);
+      const sum = ii[y1 * (w + 1) + x1] - ii[y0 * (w + 1) + x1] - ii[y1 * (w + 1) + x0] + ii[y0 * (w + 1) + x0];
+      const v = d[(y * w + x) * 4] < (sum / ((y1 - y0) * (x1 - x0))) * 0.85 ? 0 : 255, p = (y * w + x) * 4;
+      od[p] = od[p + 1] = od[p + 2] = v; od[p + 3] = 255;
+    }
+  }
+  og.putImageData(oi, 0, 0); return out;
+}
+const vkey = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+// Works out the date, vendor, total and category from the text on the receipt.
+function parseReceipt(text, fromPdfText) {
+  const rawLines = text.split(/\n/).map(s => s.trim()).filter(Boolean);
+  // --- amounts
+  const amtRe = /(?<![\d.,])(?:CAD)?\s?[$§S]?\s?(\d{1,3}(?:,\d{3})+|\d{1,5})\s?[.,]\s?(\d{2})(?![\d%])/g;
+  const score = {}, seen = {};
+  const totalKw = /(?<!sub\s?-?\s?)\b(total|balance|amount due|to pay|payable|grand total|amount paid)\b/i;
+  rawLines.forEach((ln, i) => {
+    const found = [...ln.matchAll(amtRe)].map(m => num(m[1].replace(/,/g, '') + '.' + m[2])).filter(v => v > 0 && v < 100000);
+    const prev = rawLines[i - 1] || '';
+    found.forEach(v => {
+      let s = 0;
+      if (totalKw.test(ln)) s += 6;
+      if (/sub\s?-?\s?total/i.test(ln)) s -= 2;
+      if (/\bamount\b|paid|visa|master|debit|\bmc\b|purchase|approved/i.test(ln)) s += 3;
+      if (/\b(tax|gst|pst|hst|tip|change|cash back|saving|discount|deposit|ehc|rounding)\b/i.test(ln)) s -= 3;
+      if (totalKw.test(prev) && !amtRe.test(prev)) s += 4;
+      amtRe.lastIndex = 0;
+      seen[v] = (seen[v] || 0) + 1;
+      score[v] = Math.max(score[v] ?? -99, s);
+    });
+  });
+  const vals = Object.keys(score).map(Number);
+  const maxV = Math.max(0, ...vals);
+  const ranked = vals.map(v => ({ v, s: score[v] + (seen[v] - 1) * 1.5 + (v === maxV ? 1 : 0) })).sort((a, b) => b.s - a.s || b.v - a.v);
+  const amounts = ranked.map(x => x.v.toFixed(2));
+  // --- dates
+  const mon = '(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?';
+  const monIdx = m => ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(m.slice(0, 3).toLowerCase()) + 1;
+  const dates = {}, order = [];
+  const addD = (y, m, d) => {
+    y = +y; m = +m; d = +d; if (y < 100) y += 2000;
+    if (m > 12 && d <= 12) [m, d] = [d, m];
+    if (m < 1 || m > 12 || d < 1 || d > 31) return;
+    const iso = `${y}-${pad(m)}-${pad(d)}`, t = new Date(y, m - 1, d).getTime(), now = Date.now();
+    if (t > now + 2 * 864e5 || t < now - 3 * 365 * 864e5) return;
+    if (!dates[iso]) order.push(iso); dates[iso] = (dates[iso] || 0) + 1;
+  };
+  for (const m of text.matchAll(/\b(20\d{2})[\/\-. ](\d{1,2})[\/\-. ](\d{1,2})\b/g)) addD(m[1], m[2], m[3]);
+  for (const m of text.matchAll(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](20\d{2}|\d{2})\b/g)) addD(m[3], m[1], m[2]);
+  for (const m of text.matchAll(new RegExp(`\\b(\\d{1,2})\\s*${mon}\\s*,?\\s*(20\\d{2})`, 'gi'))) addD(m[3], monIdx(m[2]), m[1]);
+  for (const m of text.matchAll(new RegExp(`\\b${mon}\\s*(\\d{1,2}),?\\s*(20\\d{2})`, 'gi'))) addD(m[3], monIdx(m[1]), m[2]);
+  const dlist = order.sort((a, b) => dates[b] - dates[a] || order.indexOf(a) - order.indexOf(b));
+  // --- vendor
+  const low = text.toLowerCase(), flat = vkey(text);
+  let vendor = '', category = '', vendorKey = '';
+  const mem = Object.entries(S.vendors).filter(([k]) => k.length >= 4 && flat.includes(k)).sort((a, b) => b[0].length - a[0].length)[0];
+  if (mem) { vendor = mem[1].vendor; category = mem[1].category; vendorKey = mem[0]; }
+  else {
+    const kv = KNOWN_VENDORS.filter(([p]) => low.includes(p) || (p.length >= 5 && flat.includes(vkey(p)))).sort((a, b) => b[0].length - a[0].length)[0];
+    const hint = !kv && VENDOR_HINTS.find(([re, v]) => v && re.test(text));
+    if (kv) { vendor = kv[1]; category = kv[2]; }
+    else if (hint) { vendor = hint[1]; category = hint[2]; }
+    else if (fromPdfText) {   // only guess from the first lines when the text is clean (PDF), not from photos
+      const cand = rawLines.slice(0, 8).find(s => { const letters = (s.match(/[a-z]/gi) || []).length; return letters >= 4 && letters / s.length > 0.6 && s.length <= 40 && !/receipt|invoice|welcome|order|customer|copy|date|time/i.test(s); });
+      if (cand) vendor = cand.replace(/[^\p{L}\p{N} &'.-]/gu, '').trim().replace(/\b\w/g, c => c.toUpperCase());
+    }
+    vendorKey = vkey(vendor);
+  }
+  if (!category) { const cw = CATEGORY_WORDS.find(([re]) => re.test(text)); if (cw) category = cw[1]; }
+  return { amount: amounts[0] || '', amounts, date: dlist[0] || '', dates: dlist, vendor, vendorKey, category };
+}
+
+/* ---------- 10. Building the email (.eml) ---------- */
+function fill(str, ctx) { return String(str || '').replace(/\{\{\s*(\w+)\s*\}\}/g, (m, k) => (k in ctx ? ctx[k] : m)); }
+function baseCtx(t, list) {
+  const name = S.name || 'Your Name', total = list.reduce((a, l) => a + num(l.amount), 0);
+  return { name, name_: name.replace(/\s+/g, '_'), total: money(total), count: String(list.length), period: periodText(list.map(l => l.date)),
+    summary: sub.summary || S.defaultSummary, purpose: sub.summary || S.defaultSummary, today: mdy(isoToday()), today_ymd: ymd(isoToday()), approver: t.approverName || '' };
+}
+function lineCtx(l, n) {
+  return { vendor: l.vendor, amount: money(l.amount), date: mdy(l.date), date_ymd: ymd(l.date), purpose: l.description, description: l.description, category: l.category, approval: l.approval || 'No', n: String(n) };
+}
+function attachName(t, l, n) { return safeName(fill(t.attachName || 'receipt_{{n}}', Object.assign(baseCtx(t, [l]), lineCtx(l, n)))) + '.' + (l.ext || 'jpg'); }
+const excelName = t => safeName(fill(t.excelFile || 'Expense_Report', baseCtx(t, lines))) + '.xlsx';
+// Works out every email this submission will create (one, or one per receipt).
+function planEmails() {
+  const t = curTpl(), withExcel = sub.includeExcel ?? t.excel;
+  const groups = t.mode === 'each' ? lines.map(l => [l]) : [lines];
+  return groups.map(list => {
+    const ctx = baseCtx(t, list);
+    if (list.length === 1) Object.assign(ctx, lineCtx(list[0], lines.indexOf(list[0]) + 1));
+    ctx.linesText = list.map(l => `- ${mdy(l.date)}  ${l.vendor}  ${money(l.amount)}  ${l.description}`).join('\n');
+    const atts = list.map(l => ({ name: attachName(t, l, lines.indexOf(l) + 1), line: l }));
+    if (withExcel) atts.unshift({ name: excelName(t), excel: true, list });
+    const subject = fill(t.subject, ctx).trim();
+    return { to: t.to, cc: t.cc, subject, html: bodyHTML(t, ctx, list), text: bodyText(t, ctx), attachments: atts, total: ctx.total, list };
+  });
+}
+function bodyText(t, ctx) {
+  let s = fill(t.body, Object.assign({}, ctx, { lines: ctx.linesText }));
+  if (t.signature && S.signature) s += '\n\n' + S.signature;
+  if (t.signature && S.disclaimer) s += '\n\n' + S.disclaimer;
+  return s;
+}
+function bodyHTML(t, ctx, list) {
+  const table = `<table style="border-collapse:collapse;font-size:10pt">${'<tr>' + ['Date', 'Vendor', 'Category', 'Description', 'Amount'].map(h => `<th style="border:1px solid #999;padding:3px 8px;background:#eee;text-align:left">${h}</th>`).join('') + '</tr>'}${list.map(l => `<tr><td style="border:1px solid #999;padding:3px 8px">${esc(mdy(l.date))}</td><td style="border:1px solid #999;padding:3px 8px">${esc(l.vendor)}</td><td style="border:1px solid #999;padding:3px 8px">${esc(l.category)}</td><td style="border:1px solid #999;padding:3px 8px">${esc(l.description)}</td><td style="border:1px solid #999;padding:3px 8px;text-align:right">${esc(money(l.amount))}</td></tr>`).join('')}</table>`;
+  const safeCtx = Object.fromEntries(Object.entries(ctx).map(([k, v]) => [k, esc(v)]));
+  safeCtx.lines = '\u0000TABLE\u0000';
+  const p = txt => txt.split('\n').map(line => line.includes('\u0000TABLE\u0000') ? table : `<p style="margin:0">${line.trim() ? line : '&nbsp;'}</p>`).join('');
+  let html = p(fill(esc(t.body), safeCtx));
+  if (t.signature && S.signature) html += '<p style="margin:0">&nbsp;</p>' + p(linkify(esc(S.signature)));
+  if (t.signature && S.disclaimer) html += `<p style="margin:0">&nbsp;</p><div style="font-size:8pt;color:#777">${esc(S.disclaimer).replace(/\n/g, '<br>')}</div>`;
+  return `<div style="font-family:Aptos,Calibri,Arial,sans-serif;font-size:11pt;color:#000">${html}</div>`;
+}
+const linkify = s => s.replace(/\b([\w.+-]+@[\w-]+\.[\w.-]+)\b/g, '<a href="mailto:$1">$1</a>').replace(/\b(https?:\/\/[^\s<]+)/g, '<a href="$1">$1</a>');
+function b64(bytes) {           // base64 with 76-character lines, as email expects
+  let bin = ''; const u = new Uint8Array(bytes);
+  for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(bin).replace(/.{76}/g, '$&\r\n');
+}
+const b64text = s => b64(new TextEncoder().encode(s));
+const mimeHeader = s => /^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${btoa(String.fromCharCode(...new TextEncoder().encode(s)))}?=`;
+const addrList = s => String(s || '').split(/[;,]\s*(?![^<]*>)/).map(x => x.trim()).filter(Boolean).join(', ');
+const MIME = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
+// "X-Unsent: 1" makes classic Outlook open the file as a new draft you can edit and send.
+function buildEml(mail, files) {
+  const b1 = 'mixed_' + uid() + uid(), b2 = 'alt_' + uid() + uid();
+  const parts = [
+    'X-Unsent: 1', `To: ${addrList(mail.to)}`, ...(mail.cc ? [`Cc: ${addrList(mail.cc)}`] : []), `Subject: ${mimeHeader(mail.subject)}`,
+    `Date: ${new Date().toUTCString().replace('GMT', '+0000')}`, 'MIME-Version: 1.0', `Content-Type: multipart/mixed; boundary="${b1}"`, '',
+    `--${b1}`, `Content-Type: multipart/alternative; boundary="${b2}"`, '',
+    `--${b2}`, 'Content-Type: text/plain; charset="utf-8"', 'Content-Transfer-Encoding: base64', '', b64text(mail.text),
+    `--${b2}`, 'Content-Type: text/html; charset="utf-8"', 'Content-Transfer-Encoding: base64', '', b64text(`<html><head><meta charset="utf-8"></head><body>${mail.html}</body></html>`),
+    `--${b2}--`, '',
+  ];
+  for (const f of files) {
+    const fname = mimeHeader(f.name);
+    parts.push(`--${b1}`, `Content-Type: ${MIME[extOf(f.name)] || 'application/octet-stream'}; name="${fname}"`, `Content-Disposition: attachment; filename="${fname}"`, 'Content-Transfer-Encoding: base64', '', b64(f.bytes));
+  }
+  parts.push(`--${b1}--`, '');
+  return new Blob([parts.join('\r\n')], { type: 'message/rfc822' });
+}
+
+/* ---------- 11. Building the Excel ---------- */
+const XLSX_TEMPLATE_B64 = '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';   // blank copy of the "EXPENSE REPORT - Office Expense" sheet
+async function buildExcel(list, t) {
+  await loadLib('excel');
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(Uint8Array.from(atob(XLSX_TEMPLATE_B64), c => c.charCodeAt(0)).buffer);
+  const ws = wb.getWorksheet('Sheet1');
+  const xd = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+  const name = S.name || '', today = isoToday();
+  ws.getCell('A1').value = t.excelTitle || 'EXPENSE REPORT - Office Expense';
+  ws.getCell('C3').value = name; ws.getCell('C4').value = S.payableTo || name; ws.getCell('B5').value = xd(today);
+  const colTotals = {};
+  list.forEach((l, i) => {
+    const r = 10 + i, cat = CATEGORIES.find(c => c.id === l.category) || CATEGORIES.find(c => c.id === 'Others'), amt = num(l.amount);
+    if (l.date) ws.getCell('A' + r).value = xd(l.date);
+    const cell = ws.getCell(cat.col + r); cell.value = amt; cell.numFmt = '#,##0.00';
+    colTotals[cat.col] = (colTotals[cat.col] || 0) + amt;
+    if (cat.id === 'Others') { ws.getCell('K' + r).value = l.vendor; ws.getCell('N' + r).value = l.description || ''; }
+    else ws.getCell('N' + r).value = [l.vendor, l.description].filter(Boolean).join(' - ');
+  });
+  const round = v => Math.round(v * 100) / 100;
+  for (const c of 'BCDEFGHIJLM') ws.getCell(c + 40).value = { formula: `SUM(${c}10:${c}39)`, result: round(colTotals[c] || 0) };
+  const total = round(list.reduce((a, l) => a + num(l.amount), 0));
+  ws.getCell('C42').value = { formula: 'SUM(B40:M40)', result: total };
+  ws.getCell('C43').value = 0;
+  ws.getCell('C44').value = { formula: 'C42-C43', result: total };
+  // Second sheet: a simple list, like your sample
+  const s2 = wb.addWorksheet('Expense Lines');
+  s2.columns = [16, 24, 18, 34, 14, 34].map(width => ({ width }));
+  [['Submitted By', name], ['Date Submitted', xd(today)], ['Approver', t.approverName || ''], ['Accounting Email', addrList(t.to)], ['Approver Email', addrList(t.cc)]]
+    .forEach(([k, v], i) => { s2.getCell('A' + (i + 1)).value = k; s2.getCell('A' + (i + 1)).font = { bold: true }; s2.getCell('B' + (i + 1)).value = v; });
+  s2.getCell('B2').numFmt = 'mm/dd/yyyy';
+  const hdr = s2.getRow(7); hdr.values = ['Date', 'Vendor', 'Category', 'Description / Business Purpose', 'Amount', 'Receipt File']; hdr.font = { bold: true };
+  list.forEach((l, i) => {
+    const r = s2.getRow(8 + i);
+    r.values = [l.date ? xd(l.date) : null, l.vendor, l.category, l.description, num(l.amount), attachName(t, l, lines.indexOf(l) + 1)];
+    r.getCell(1).numFmt = 'mm/dd/yyyy'; r.getCell(5).numFmt = '#,##0.00';
+  });
+  const tr = 8 + list.length + 1;
+  s2.getCell('A' + tr).value = 'Total reimbursement'; s2.getCell('A' + tr).font = { bold: true };
+  s2.getCell('E' + tr).value = { formula: `SUM(E8:E${tr - 2})`, result: total }; s2.getCell('E' + tr).numFmt = '#,##0.00'; s2.getCell('E' + tr).font = { bold: true };
+  wb.creator = name; wb.created = new Date(); wb.calcProperties.fullCalcOnLoad = true;
+  return new Blob([await wb.xlsx.writeBuffer()], { type: MIME.xlsx });
+}
+
+/* ---------- 12. Creating a submission ---------- */
+function checkLines(forExcel) {
+  if (!lines.length) { toast('Add at least one receipt first.'); return false; }
+  if (lines.some(l => l.status === 'reading')) { toast('Still reading receipts – one moment.'); return false; }
+  const bad = lines.filter(l => !num(l.amount) || !l.vendor || !l.date);
+  if (bad.length) { toast(`Please fill in the date, vendor and amount on ${bad.length} receipt(s).`, 4000); $(`[data-line="${bad[0].id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
+  if (forExcel && curTpl().mode !== 'each' && lines.length > EXCEL_MAX_LINES) { toast(`The Excel sheet has room for ${EXCEL_MAX_LINES} receipts. Split this into two submissions.`, 5000); return false; }
+  return true;
+}
+async function createSubmission() {
+  const t = curTpl();
+  if (!checkLines(sub.includeExcel ?? t.excel)) return;
+  if (!t.to && !confirm('This template has no “To” address. Create the draft anyway?')) return;
+  const btn = $('[data-act=create]'); if (btn) { btn.disabled = true; btn.textContent = 'Creating…'; }
+  try {
+    const mails = planEmails(), result = { emails: [], excel: null, savedTo: '', saveNote: '' };
+    const today = isoToday();
+    let dir = null;
+    if (folder && folderOK) {
+      try {
+        const yearDir = await folder.getDirectoryHandle(today.slice(0, 4), { create: true });
+        const label = t.mode === 'each' && lines.length === 1 ? lines[0].vendor : (t.mode === 'each' ? `${lines.length} receipts` : (S.name || 'submission'));
+        let base = safeName(`${today} ${t.name} - ${label}`), name = base, k = 2;
+        while (await exists(yearDir, name)) name = `${base} (${k++})`;
+        dir = await yearDir.getDirectoryHandle(name, { create: true });
+        result.savedTo = `${folder.name} › ${today.slice(0, 4)} › ${name}`;
+      } catch (e) { console.error(e); result.saveNote = 'could not write to the folder – try Reconnect'; }
+    } else result.saveNote = folder ? 'folder needs reconnecting' : 'no folder chosen';
+
+    let excelBlob = null;
+    for (const m of mails) {
+      const files = [];
+      for (const a of m.attachments) {
+        let blob;
+        if (a.excel) { blob = await buildExcel(a.list, t); if (!excelBlob) { excelBlob = blob; result.excel = { blob, name: a.name }; } }
+        else blob = a.line.send || a.line.file;
+        files.push({ name: a.name, bytes: await blob.arrayBuffer(), blob });
+      }
+      const eml = buildEml(m, files), file = safeName(m.subject) + '.eml';
+      result.emails.push({ subject: m.subject, to: m.to, total: m.total, blob: eml, file });
+      if (dir) {
+        for (const f of files) await writeFile(dir, f.name, f.blob);
+        await writeFile(dir, file, eml);
+      }
+    }
+    if (dir) {
+      const details = { createdAt: new Date().toISOString(), date: today, template: t.name, to: t.to, cc: t.cc,
+        subject: result.emails.map(m => m.subject).join(' | '), emlFiles: result.emails.map(m => m.file),
+        total: Math.round(lines.reduce((a, l) => a + num(l.amount), 0) * 100) / 100,
+        receipts: lines.map((l, i) => ({ file: attachName(t, l, i + 1), original: l.name, date: l.date, vendor: l.vendor, amount: num(l.amount), category: l.category, description: l.description, approval: l.approval })) };
+      await writeFile(dir, 'submission.json', new Blob([JSON.stringify(details, null, 2)], { type: 'application/json' }));
+    } else if (excelBlob) download(excelBlob, result.excel.name);
+    result.emails.forEach((m, i) => setTimeout(() => download(m.blob, m.file), i * 400));
+    learnVendors();
+    S.history.unshift({ id: uid(), date: today, template: t.name, subject: result.emails.map(m => m.subject).join(' | '), to: t.to, cc: t.cc,
+      total: money(lines.reduce((a, l) => a + num(l.amount), 0)), count: lines.length, folder: result.savedTo, emlFiles: result.emails.map(m => m.file),
+      receipts: lines.map(l => ({ date: l.date, vendor: l.vendor, amount: num(l.amount), category: l.category, description: l.description })) });
+    S.history = S.history.slice(0, 300);
+    save(true);
+    hist.items = null;   // History re-reads the folder next time
+    sub.result = result; render(); window.scrollTo(0, 0);
+  } finally { if (btn) { btn.disabled = false; } }
+}
+function learnVendors() {
+  for (const l of lines) {
+    const v = { vendor: l.vendor.trim(), category: l.category, description: l.description.trim() };
+    if (!v.vendor) continue;
+    S.vendors[vkey(v.vendor)] = v;
+    if (l.detectedKey && l.detectedKey.length >= 4 && l.detectedKey !== vkey(v.vendor)) S.vendors[l.detectedKey] = v;
+  }
+}
+/* ---------- 13. Help text ---------- */
+function showHelp() {
+  modal(`<h2>How it works</h2>
+  <div class="steps"><span>1 · Pick a template</span><i>→</i><span>2 · Drop receipts</span><i>→</i><span>3 · Check the yellow fields</span><i>→</i><span>4 · Create draft</span><i>→</i><span>Opens in Outlook</span></div>
+  <ul>
+    <li><b>Receipts stay on your computer.</b> The text is read (OCR) inside your browser. Nothing is uploaded.</li>
+    <li><b>Yellow = a guess.</b> Phone photos are hard to read. Check the amount and date, or click one of the “other amounts found” chips.</li>
+    <li><b>The draft</b> is a .eml file. Click it in your downloads bar and classic Outlook opens it as a new email with the Excel and receipts attached.</li>
+    <li><b>OneDrive copy:</b> each submission is saved in your folder under <i>Year › Date Template - Name</i>.</li>
+    <li><b>History</b> reads that folder, so it works on any computer. Search or filter, open <i>Files</i> to download one file, or tick submissions and download them as a zip.</li>
+    <li><b>Templates</b> decide who it goes to, the subject and the wording. Use <code>{{total}}</code>, <code>{{period}}</code> and the other placeholders.</li>
+    <li><b>The app learns vendors.</b> Once you've sent a Costco receipt as “Others – Snacks for office”, it fills that in next time.</li>
+    <li>For the best reading, photograph receipts flat, close up, on a plain dark background.</li>
+  </ul>`);
+}
+
+/* ---------- 14. OneDrive folder ---------- */
+function idb(mode, fn) {
+  return new Promise((ok, fail) => {
+    const r = indexedDB.open(IDB_NAME, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => { const tx = r.result.transaction('kv', mode); const q = fn(tx.objectStore('kv')); tx.oncomplete = () => ok(q?.result); tx.onerror = () => fail(tx.error); };
+    r.onerror = () => fail(r.error);
+  });
+}
+async function reattachFolder() {
+  try {
+    folder = await idb('readonly', s => s.get('folder')) || null;
+    if (folder) { folderOK = (await folder.queryPermission?.({ mode: 'readwrite' }) ?? 'granted') === 'granted'; if (folderOK) await syncSettingsFile(); }
+  } catch (e) { console.warn(e); folder = null; }
+}
+async function pickFolder() {
+  try { folder = await window.showDirectoryPicker({ id: 'zebs-expenses', mode: 'readwrite' }); }
+  catch (e) { if (e.name !== 'AbortError') toast(e.message); return; }
+  await idb('readwrite', s => s.put(folder, 'folder'));
+  folderOK = true; await syncSettingsFile(); hist.items = null; toast('OneDrive folder linked: ' + folder.name); render();
+}
+async function reconnect() {
+  if (!folder) return pickFolder();
+  folderOK = (await folder.requestPermission?.({ mode: 'readwrite' }) ?? 'granted') === 'granted';
+  if (folderOK) { await syncSettingsFile(); hist.items = null; toast('Reconnected.'); } render();
+}
+function renderFolderState() {
+  const el = $('#folderState');
+  el.innerHTML = folder ? (folderOK ? `📁 ${esc(folder.name)}` : `<button class="btn sm" data-act="reconnect">📁 Reconnect ${esc(folder.name)}</button>`) : '';
+}
+async function exists(dir, name) { try { await dir.getDirectoryHandle(name); return true; } catch (e) { return false; } }
+async function writeFile(dir, name, blob) { const fh = await dir.getFileHandle(name, { create: true }); const w = await fh.createWritable(); await w.write(blob); await w.close(); }
+// Settings file in the folder: whichever copy is newer wins.
+async function syncSettingsFile() {
+  try {
+    let fileS = null;
+    try { fileS = JSON.parse(await (await (await folder.getFileHandle(SETTINGS_FILE)).getFile()).text()); } catch (e) {}
+    if (fileS && (fileS.savedAt || 0) > (S.savedAt || 0)) {
+      S = normalise(fileS); localStorage.setItem(STORE_KEY, JSON.stringify(S)); sub.tplId = S.lastTemplate; sub.summary = S.defaultSummary; toast('Loaded settings from your OneDrive folder.');
+    } else await writeSettingsFile();
+  } catch (e) { console.warn(e); }
+}
+async function writeSettingsFile() {
+  if (!folder || !folderOK) return;
+  try { await writeFile(folder, SETTINGS_FILE, new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' })); }
+  catch (e) { console.warn(e); folderOK = false; renderFolderState(); }
+}
+
+/* ---------- 15. Backup (settings file) ---------- */
+async function importSettings(file) {
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data || !Array.isArray(data.templates)) throw new Error('That doesn’t look like a settings file.');
+    S = normalise(data); sub.tplId = S.lastTemplate; sub.summary = S.defaultSummary; save(true); toast('Settings loaded.'); render();
+  } catch (e) { toast(e.message, 5000); }
+}
+
+/* ---------- 16. History: reading the folder, and zip downloads ---------- */
+// Looks in every Year folder for submission folders. Uses submission.json when it's there;
+// folders you made by hand still show (date from the folder name, files listed).
+async function scanHistory() {
+  if (!folder || !folderOK) { hist = { items: mergeLocal([]), loading: false, error: '' }; return renderHistResults(); }
+  hist = { items: hist.items, loading: true, error: '', progress: '' }; renderHistResults();
+  const out = [];
+  try {
+    for await (const [yName, yDir] of folder.entries()) {
+      if (yDir.kind !== 'directory' || !/^\d{4}$/.test(yName)) continue;
+      for await (const [sName, sDir] of yDir.entries()) {
+        if (sDir.kind !== 'directory') continue;
+        const files = [];
+        for await (const [fName, fh] of sDir.entries()) if (fh.kind === 'file' && !fName.startsWith('~$') && !fName.startsWith('.')) files.push(fName);
+        files.sort((a, b) => fileOrder(a) - fileOrder(b) || a.localeCompare(b, undefined, { numeric: true }));
+        let d = {};
+        if (files.includes('submission.json')) { try { d = JSON.parse(await (await (await sDir.getFileHandle('submission.json')).getFile()).text()); } catch (e) {} }
+        const receipts = d.receipts || [];
+        const total = typeof d.total === 'number' ? d.total : (d.total ? num(d.total) : (receipts.length ? receipts.reduce((a, r) => a + num(r.amount), 0) : null));
+        const date = d.date || (d.createdAt || '').slice(0, 10) || (sName.match(/^(\d{4}-\d{2}-\d{2})/) || [])[1] || '';
+        const item = { key: `${yName}/${sName}`, name: sName, inFolder: true, date, template: d.template || (sName.replace(/^\d{4}-\d{2}-\d{2}\s*/, '').split(' - ')[0] || ''),
+          subject: d.subject || files.filter(f => f.endsWith('.eml')).map(f => f.slice(0, -4)).join(' | ') || sName,
+          to: d.to || '', cc: d.cc || '', total: total == null ? null : Math.round(total * 100) / 100, count: receipts.length || files.filter(f => /\.(pdf|jpe?g|png|gif|webp)$/i.test(f)).length, receipts, files };
+        out.push(item);
+        hist.progress = `${out.length} found`; if (out.length % 10 === 0) renderHistResults();
+      }
+    }
+    hist = { items: mergeLocal(out), loading: false, error: '' };
+  } catch (e) { console.error(e); hist = { items: mergeLocal([]), loading: false, error: 'Could not read the folder: ' + e.message }; }
+  renderHistResults();
+}
+const fileOrder = f => ({ eml: 0, xlsx: 1, json: 9 }[extOf(f)] ?? 5);
+// Adds submissions the app remembers that aren't in the folder (e.g. made with no folder linked).
+function mergeLocal(folderItems) {
+  const keys = new Set(folderItems.map(x => x.key));
+  const local = S.history.filter(h => { const k = (h.folder || '').split(' › ').slice(1).join('/'); return !k || !keys.has(k); })
+    .map(h => ({ key: 'local:' + h.id, id: h.id, name: h.subject, inFolder: false, date: h.date, template: h.template, subject: h.subject, to: h.to, cc: h.cc,
+      total: num(h.total), count: h.count, receipts: h.receipts || [], files: [] }));
+  const all = [...folderItems, ...local].sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.name.localeCompare(a.name));
+  all.forEach(x => x.hay = [x.subject, x.template, x.to, x.cc, x.name, ...x.files, ...x.receipts.flatMap(r => [r.vendor, r.description, r.category])].join(' ').toLowerCase());
+  return all;
+}
+async function subFolder(key) { let d = folder; for (const p of key.split('/')) d = await d.getDirectoryHandle(p); return d; }
+async function subFolderFile(key, name) {
+  if (!folder || !folderOK) throw new Error('Reconnect your OneDrive folder first.');
+  try { return await (await (await subFolder(key)).getFileHandle(name)).getFile(); }
+  catch (e) { throw new Error('Could not find that file – it may have been moved or renamed. Try “Refresh from folder”.'); }
+}
+async function zipSubmissions(keys) {
+  if (!keys.length) return;
+  if (!folder || !folderOK) return toast('Reconnect your OneDrive folder first.');
+  const status = t => { const el = $('#zipStatus'); if (el) el.textContent = t; };
+  const entries = [];
+  try {
+    for (let i = 0; i < keys.length; i++) {
+      status(`Collecting ${i + 1} of ${keys.length}…`);
+      const dir = await subFolder(keys[i]);
+      for await (const [n, h] of dir.entries()) if (h.kind === 'file' && !n.startsWith('~$') && !n.startsWith('.')) entries.push({ path: keys[i] + '/' + n, file: await h.getFile() });
+    }
+    status('Building zip…');
+    const zip = await makeZip(entries);
+    const one = keys.length === 1 ? keys[0].split('/')[1] : null;
+    const name = safeName(one || `Expense submissions ${hf.month || ''} ${isoToday()}`) + '.zip';
+    download(zip, name); status(`Downloaded ${name} (${(zip.size / 1048576).toFixed(1)} MB)`);
+  } catch (e) { console.error(e); status(''); toast('Zip failed: ' + e.message, 5000); }
+}
+// Small zip maker (files stored as-is – photos and PDFs are already compressed). No extra library needed.
+const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+async function makeZip(entries) {
+  const enc = new TextEncoder(), parts = [], central = []; let offset = 0;
+  for (const e of entries) {
+    const data = new Uint8Array(await e.file.arrayBuffer()), name = enc.encode(e.path), crc = crc32(data);
+    const d = new Date(e.file.lastModified || Date.now());
+    const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    const lh = new DataView(new ArrayBuffer(30));
+    [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, time, 2], [12, date, 2], [14, crc, 4], [18, data.length, 4], [22, data.length, 4], [26, name.length, 2], [28, 0, 2]]
+      .forEach(([o, v, n]) => n === 4 ? lh.setUint32(o, v, true) : lh.setUint16(o, v, true));
+    parts.push(lh, name, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, time, 2], [14, date, 2], [16, crc, 4], [20, data.length, 4], [24, data.length, 4], [28, name.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, offset, 4]]
+      .forEach(([o, v, n]) => n === 4 ? ch.setUint32(o, v, true) : ch.setUint16(o, v, true));
+    central.push(ch, name);
+    offset += 30 + name.length + data.length;
+  }
+  const cdSize = central.reduce((a, p) => a + p.byteLength, 0), end = new DataView(new ArrayBuffer(22));
+  [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, entries.length, 2], [10, entries.length, 2], [12, cdSize, 4], [16, offset, 4], [20, 0, 2]]
+    .forEach(([o, v, n]) => n === 4 ? end.setUint32(o, v, true) : end.setUint16(o, v, true));
+  return new Blob([...parts, ...central, end], { type: 'application/zip' });
+}
+
+start();
+</script>
+</body>
+</html>
